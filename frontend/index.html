@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bach Chorale · Verse to SATB</title>
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-midi-player@1.5.0/dist/midi-player.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b27;
+  --surface2: #1e2537;
+  --border: #2d3550;
+  --accent: #c8a84b;
+  --accent-dim: #7a6420;
+  --text: #e2dfd6;
+  --text-dim: #8090a8;
+  --green: #3fb984;
+  --yellow: #e8c040;
+  --red: #d95454;
+  --blue: #5b8dee;
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Header ───────────────────────────────────────────────────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo { font-size: 26px; }
+header h1 { font-size: 17px; font-weight: 700; color: var(--accent); }
+header p  { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.srv-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.dot.off { background: var(--red); }
+
+/* ─── Hero input area ──────────────────────────────────────────────────────── */
+.hero {
+  padding: 32px 28px 0;
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+}
+.prompt-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.prompt-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+#main-prompt {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 14px 16px;
+  font-size: 15px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  outline: none;
+  transition: border-color .2s;
+  resize: none;
+  min-height: 80px;
+  max-height: 200px;
+  line-height: 1.6;
+}
+#main-prompt:focus { border-color: var(--accent); font-style: normal; }
+#main-prompt::placeholder { color: var(--text-dim); font-style: italic; }
+.btn-gen {
+  background: var(--accent);
+  color: #160f00;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0 24px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter .2s, transform .1s;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+.btn-gen:hover { filter: brightness(1.1); }
+.btn-gen:active { transform: scale(.97); }
+.btn-gen:disabled { opacity: .45; cursor: not-allowed; }
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.example-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all .2s;
+  font-style: italic;
+}
+.example-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Params banner */
+#params-banner {
+  display: none;
+  background: rgba(200,168,75,.1);
+  border: 1px solid var(--accent-dim);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--accent);
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-direction: column;
+}
+.param-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.param-tag {
+  background: rgba(200,168,75,.15);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-weight: 700;
+}
+.param-subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* ─── Progress ─────────────────────────────────────────────────────────────── */
+#progress-wrap {
+  display: none;
+  max-width: 820px;
+  margin: 16px auto 0;
+  width: 100%;
+  padding: 0 28px;
+}
+.progress-bar-outer {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+#progress-msg { font-size: 12px; color: var(--text-dim); }
+
+/* ─── Results ──────────────────────────────────────────────────────────────── */
+.results {
+  max-width: 820px;
+  margin: 20px auto;
+  width: 100%;
+  padding: 0 28px 40px;
+}
+
+/* Tabs */
+.result-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.rtab {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+}
+.rtab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.rtab-content { display: none; }
+.rtab-content.active { display: block; }
+
+/* ─── Score tab ────────────────────────────────────────────────────────────── */
+.score-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.score-meta { font-size: 13px; color: var(--text-dim); }
+.score-meta strong { color: var(--text); font-size: 15px; display: block; margin-bottom: 2px; }
+.score-meta em { font-size: 12px; color: var(--text-dim); display: block; margin-bottom: 2px; }
+.score-meta .bwv-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  background: rgba(200,168,75,.15);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-style: normal;
+}
+.dl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-dl {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  padding: 6px 13px;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.btn-dl:hover { border-color: var(--accent); color: var(--accent); }
+
+#score-wrap {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#osmd-div { width: 100%; }
+.score-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px;
+  color: #bbb;
+  min-height: 260px;
+  font-size: 15px;
+}
+.score-placeholder .icon { font-size: 48px; opacity: .25; }
+
+/* MIDI player */
+#midi-wrap { margin-top: 14px; display: none; }
+midi-player {
+  width: 100%;
+  --color-accent: var(--accent);
+}
+
+/* ─── Analysis tab ─────────────────────────────────────────────────────────── */
+.analysis-summary { display: flex; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.quality-circle {
+  width: 80px; height: 80px; border-radius: 50%; border: 3px solid;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.quality-circle .q-num { font-size: 24px; font-weight: 900; }
+.quality-circle .q-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: .8px; color: var(--text-dim); }
+.q-good  { border-color: var(--green); color: var(--green); }
+.q-mid   { border-color: var(--yellow); color: var(--yellow); }
+.q-bad   { border-color: var(--red); color: var(--red); }
+.stat-grid { flex: 1; display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; min-width: 200px; }
+.stat-card { background: var(--surface2); border-radius: 8px; padding: 12px; text-align: center; }
+.stat-card .sn { font-size: 22px; font-weight: 900; }
+.stat-card .sl { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--text-dim); margin-top: 2px; }
+
+.section-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text-dim); margin: 18px 0 8px;
+}
+
+.phrase-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.phrase-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-left: 3px solid; border-radius: 8px; padding: 10px 14px; min-width: 130px;
+}
+.phrase-card .pc-phrase { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--text-dim); }
+.phrase-card .pc-cad { font-size: 18px; font-weight: 900; margin: 3px 0; }
+.phrase-card .pc-bars { font-size: 11px; color: var(--text-dim); }
+.cad-PAC { border-left-color: var(--green); color: var(--green); }
+.cad-HC  { border-left-color: var(--yellow); color: var(--yellow); }
+.cad-DC  { border-left-color: var(--blue); color: var(--blue); }
+.cad-IAC { border-left-color: #9b6ef5; color: #9b6ef5; }
+.cad-PC  { border-left-color: var(--red); color: var(--red); }
+
+.viol-list { display: flex; flex-direction: column; gap: 5px; }
+.viol-card { display: flex; gap: 10px; padding: 9px 12px; border-radius: 8px; border-left: 3px solid; font-size: 13px; }
+.vc-critical { background: rgba(217,84,84,.1); border-left-color: var(--red); }
+.vc-major    { background: rgba(232,192,64,.08); border-left-color: var(--yellow); }
+.vc-minor    { background: rgba(91,141,238,.08); border-left-color: var(--blue); }
+.viol-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.viol-rule { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); }
+.viol-desc { margin-top: 2px; }
+.viol-loc  { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+.rn-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.rn { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px; font-size: 12px; font-family: Georgia, serif; }
+.rn.cad { border-color: var(--accent); color: var(--accent); }
+
+.repair-list { display: flex; flex-direction: column; gap: 5px; }
+.repair-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(63,185,132,.08); border-left: 3px solid var(--green); border-radius: 8px; }
+
+/* ─── Commentary tab ───────────────────────────────────────────────────────── */
+#commentary-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  color: var(--text-dim);
+  font-style: italic;
+}
+#commentary-box.loaded { color: var(--text); font-style: normal; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <span class="logo">🎼</span>
+  <div>
+    <h1>Bach Chorale · Verse to SATB</h1>
+    <p>Enter any text — the words become melody and lyrics · Ollama · music21</p>
+  </div>
+  <div class="srv-badge">
+    <span class="dot" id="dot"></span>
+    <span id="srv-lbl">checking…</span>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="prompt-label">Enter a verse, phrase, or text passage</div>
+  <div class="prompt-row">
+    <textarea id="main-prompt"
+      placeholder="All that we are is the result of what we have thought: it is founded on our thoughts and made up of our thoughts."
+      rows="3"
+    ></textarea>
+    <button class="btn-gen" id="gen-btn" onclick="harmonize()">♩ Set to music</button>
+  </div>
+  <div class="examples">
+    <span class="example-chip" onclick="setPrompt(this)">All that we are is the result of what we have thought.</span>
+    <span class="example-chip" onclick="setPrompt(this)">A joyful heart maketh a cheerful countenance.</span>
+    <span class="example-chip" onclick="setPrompt(this)">In the beginning was the Word, and the Word was with God.</span>
+    <span class="example-chip" onclick="setPrompt(this)">Blessed are the pure in heart, for they shall see God.</span>
+    <span class="example-chip" onclick="setPrompt(this)">O Haupt voll Blut und Wunden, voll Schmerz und voller Hohn.</span>
+  </div>
+  <div id="params-banner"></div>
+</div>
+
+<!-- Progress -->
+<div id="progress-wrap">
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div id="progress-msg">Starting…</div>
+</div>
+
+<!-- Results -->
+<div class="results" id="results-area" style="display:none">
+  <div class="result-tabs">
+    <div class="rtab active" onclick="showTab('score')">Score</div>
+    <div class="rtab" onclick="showTab('analysis')">Analysis</div>
+    <div class="rtab" onclick="showTab('commentary')">Commentary</div>
+  </div>
+
+  <!-- Score tab -->
+  <div class="rtab-content active" id="tab-score">
+    <div class="score-header">
+      <div class="score-meta">
+        <strong id="score-title-el"></strong>
+        <em id="score-subtitle-el"></em>
+        <span class="bwv-tag" id="score-bwv-el"></span>
+        <span id="score-meta-el" style="margin-top:4px"></span>
+      </div>
+      <div class="dl-row" id="dl-row"></div>
+    </div>
+    <div id="score-wrap">
+      <div class="score-placeholder" id="score-ph">
+        <span class="icon">🎼</span>
+        <span>Score will appear here</span>
+      </div>
+      <div id="osmd-div" style="display:none"></div>
+    </div>
+    <div id="midi-wrap"></div>
+  </div>
+
+  <!-- Analysis tab -->
+  <div class="rtab-content" id="tab-analysis">
+    <div class="analysis-summary">
+      <div class="quality-circle" id="q-circle">
+        <span class="q-num" id="q-num">—</span>
+        <span class="q-lbl">Quality</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sn" id="st-crit">—</div><div class="sl">Critical</div></div>
+        <div class="stat-card"><div class="sn" id="st-maj">—</div><div class="sl">Major</div></div>
+        <div class="stat-card"><div class="sn" id="st-cad">—</div><div class="sl">Cadences</div></div>
+      </div>
+    </div>
+
+    <div class="section-lbl">Phrase Structure</div>
+    <div class="phrase-row" id="phrase-row"></div>
+
+    <div class="section-lbl" id="viol-hdr">Violations</div>
+    <div class="viol-list" id="viol-list"></div>
+
+    <div class="section-lbl">Harmonic Progression</div>
+    <div class="rn-row" id="rn-row"></div>
+
+    <div id="repair-section" style="display:none">
+      <div class="section-lbl">Corrections Applied</div>
+      <div class="repair-list" id="repair-list"></div>
+    </div>
+  </div>
+
+  <!-- Commentary tab -->
+  <div class="rtab-content" id="tab-commentary">
+    <div id="commentary-box">Musicological commentary will appear here after generation.</div>
+  </div>
+</div>
+
+<script>
+// ── Init ──────────────────────────────────────────────────────────────────────
+let osmd = null;
+window.addEventListener('load', async () => {
+  osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay('osmd-div', {
+    autoResize: true, backend: 'svg',
+    drawTitle: true, drawComposer: true,
+    coloringEnabled: false,
+    defaultColorStem: '#222', defaultColorNotehead: '#222',
+  });
+  setupPromptResize();
+  await checkHealth();
+});
+
+function setupPromptResize() {
+  const ta = document.getElementById('main-prompt');
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 200) + 'px';
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) harmonize();
+  });
+}
+
+async function checkHealth() {
+  try {
+    const r = await fetch('/health');
+    const d = await r.json();
+    const parts = [];
+    if (d.ollama) parts.push('Ollama ✓');
+    if (d.rag_chunks) parts.push(d.rag_chunks + ' RAG chunks');
+    document.getElementById('srv-lbl').textContent = parts.join(' · ') || 'Ready';
+    document.getElementById('dot').classList.remove('off');
+  } catch {
+    document.getElementById('dot').classList.add('off');
+    document.getElementById('srv-lbl').textContent = 'Offline';
+  }
+}
+
+function setPrompt(el) {
+  const ta = document.getElementById('main-prompt');
+  ta.value = el.textContent.trim();
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 200) + 'px';
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function showTab(name) {
+  const tabs = ['score','analysis','commentary'];
+  document.querySelectorAll('.rtab').forEach((t,i) => t.classList.toggle('active', tabs[i]===name));
+  document.querySelectorAll('.rtab-content').forEach((c,i) => c.classList.toggle('active', tabs[i]===name));
+}
+
+// ── Harmonize ─────────────────────────────────────────────────────────────────
+async function harmonize() {
+  const prompt = document.getElementById('main-prompt').value.trim();
+  if (!prompt) { document.getElementById('main-prompt').focus(); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Working…';
+
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('results-area').style.display = 'none';
+  document.getElementById('params-banner').style.display = 'none';
+  setProgress(0, 7, 'Starting…');
+
+  try {
+    const res = await fetch('/harmonize', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({prompt}),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const part of parts) {
+        if (!part.startsWith('data: ')) continue;
+        try { handleEvent(JSON.parse(part.slice(6))); } catch {}
+      }
+    }
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '♩ Set to music';
+    document.getElementById('progress-wrap').style.display = 'none';
+  }
+}
+
+function handleEvent(d) {
+  if (d.type === 'progress') {
+    setProgress(d.step, d.total, d.message);
+  } else if (d.type === 'params') {
+    showParams(d.params);
+  } else if (d.type === 'result') {
+    renderResult(d);
+  } else if (d.type === 'error') {
+    alert('Error: ' + d.message);
+  }
+}
+
+function setProgress(step, total, msg) {
+  const pct = Math.round(step / total * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('progress-msg').textContent = msg;
+}
+
+function showParams(p) {
+  const banner = document.getElementById('params-banner');
+  banner.style.display = 'flex';
+  banner.innerHTML = `
+    <div class="param-row">
+      <span>✓</span>
+      <span class="param-tag">${p.key}</span>
+      <span class="param-tag">♩=${p.tempo}</span>
+      <span class="param-tag">${p.mood || ''}</span>
+      <span class="param-tag">${p.bwv || ''}</span>
+    </div>
+    ${p.subtitle ? `<div class="param-subtitle">"${p.subtitle}"</div>` : ''}`;
+}
+
+// ── Render result ─────────────────────────────────────────────────────────────
+async function renderResult(d) {
+  document.getElementById('results-area').style.display = 'block';
+  showTab('score');
+
+  const p = d.params || {};
+
+  document.getElementById('score-title-el').textContent = p.title || 'Chorale';
+  document.getElementById('score-subtitle-el').textContent = p.subtitle || '';
+  document.getElementById('score-bwv-el').textContent = p.bwv || '';
+  document.getElementById('score-meta-el').textContent =
+    [p.key, 'J.S. Bach × AI', '♩=' + p.tempo].filter(Boolean).join(' · ');
+
+  // Downloads
+  const dlRow = document.getElementById('dl-row');
+  dlRow.innerHTML = '';
+  if (d.musicxml) {
+    const blob = new Blob([d.musicxml], {type:'application/xml'});
+    const fname = (p.title||'chorale').replace(/\s+/g,'_') + '.musicxml';
+    dlRow.innerHTML += `<a class="btn-dl" href="${URL.createObjectURL(blob)}" download="${fname}">↓ MusicXML</a>`;
+  }
+  if (d.abc) {
+    const blob = new Blob([d.abc], {type:'text/plain'});
+    dlRow.innerHTML += `<a class="btn-dl" href="${URL.createObjectURL(blob)}" download="chorale.abc">↓ ABC</a>`;
+  }
+  if (d.midi_b64) {
+    const bytes = Uint8Array.from(atob(d.midi_b64), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], {type:'audio/midi'});
+    dlRow.innerHTML += `<a class="btn-dl" href="${URL.createObjectURL(blob)}" download="chorale.mid">↓ MIDI</a>`;
+  }
+
+  // OSMD score
+  if (d.musicxml) {
+    const ph = document.getElementById('score-ph');
+    const canvas = document.getElementById('osmd-div');
+    ph.style.display = 'none';
+    canvas.style.display = 'block';
+    try {
+      await osmd.load(d.musicxml);
+      await osmd.render();
+    } catch (e) {
+      canvas.innerHTML = `<p style="padding:20px;color:#888">Score rendering failed.<br>Download MusicXML to view in MuseScore.</p>`;
+      console.error('OSMD:', e);
+    }
+  }
+
+  // MIDI player — recreate element each time to avoid stale state
+  if (d.midi_b64) {
+    const bytes = Uint8Array.from(atob(d.midi_b64), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], {type:'audio/midi'});
+    const midiUrl = URL.createObjectURL(blob);
+
+    const wrap = document.getElementById('midi-wrap');
+    wrap.innerHTML = '';
+    const player = document.createElement('midi-player');
+    player.id = 'midi-player';
+    player.setAttribute('sound-font', 'https://storage.googleapis.com/magentadata/js/soundfonts/sgm_plus');
+    player.setAttribute('src', midiUrl);
+    wrap.appendChild(player);
+    wrap.style.display = 'block';
+  }
+
+  // Analysis & Commentary
+  renderAnalysis(d.analysis || {}, d.form || {});
+  const box = document.getElementById('commentary-box');
+  box.textContent = d.commentary || 'No commentary generated.';
+  box.classList.add('loaded');
+}
+
+// ── Render analysis ───────────────────────────────────────────────────────────
+function renderAnalysis(a, form) {
+  const score = a.score ?? 0;
+  const violations = a.violations ?? [];
+  const cadences = a.cadences ?? [];
+  const rns = a.roman_numerals ?? [];
+  const repairs = a.repairs_applied ?? [];
+  const phrases = a.phrase_structure ?? [];
+
+  const circle = document.getElementById('q-circle');
+  document.getElementById('q-num').textContent = score;
+  circle.className = 'quality-circle ' + (score>=75?'q-good':score>=50?'q-mid':'q-bad');
+
+  document.getElementById('st-crit').textContent = violations.filter(v=>v.severity==='critical').length;
+  document.getElementById('st-maj').textContent  = violations.filter(v=>v.severity==='major').length;
+  document.getElementById('st-cad').textContent  = cadences.length;
+
+  const pr = document.getElementById('phrase-row');
+  pr.innerHTML = '';
+  const src = phrases.length > 0 ? phrases : (form.cadence_schema||[]).map((c,i)=>({phrase:i+1,cadence:c,measures:''}));
+  src.forEach(p => {
+    pr.innerHTML += `<div class="phrase-card cad-${p.cadence}">
+      <div class="pc-phrase">Phrase ${p.phrase}</div>
+      <div class="pc-cad">${p.cadence}</div>
+      <div class="pc-bars">${p.measures ? 'mm. '+p.measures : ''}</div>
+    </div>`;
+  });
+
+  const vl = document.getElementById('viol-list');
+  const vh = document.getElementById('viol-hdr');
+  vh.textContent = violations.length === 0 ? '✓ No violations found' : `Violations (${violations.length})`;
+  vl.innerHTML = '';
+  violations.forEach(v => {
+    const icon = v.severity==='critical' ? '✗' : v.severity==='major' ? '⚠' : '◦';
+    vl.innerHTML += `<div class="viol-card vc-${v.severity}">
+      <span class="viol-icon">${icon}</span>
+      <div>
+        <div class="viol-rule">${v.rule.replace(/_/g,' ')}</div>
+        <div class="viol-desc">${v.description}</div>
+        <div class="viol-loc">m.${v.measure} · ${v.voices.join(', ')}</div>
+      </div>
+    </div>`;
+  });
+
+  const rnRow = document.getElementById('rn-row');
+  rnRow.innerHTML = '';
+  const cadRN = new Set(['V','I','IV','VI','i','iv','v','vi']);
+  rns.slice(0,20).forEach(rn => {
+    rnRow.innerHTML += `<span class="${cadRN.has(rn) ? 'rn cad' : 'rn'}">${rn}</span>`;
+  });
+
+  const rs = document.getElementById('repair-section');
+  const rl = document.getElementById('repair-list');
+  if (repairs.length > 0) {
+    rs.style.display = 'block';
+    rl.innerHTML = repairs.map(r => `<div class="repair-item"><span>✓</span><span>${r}</span></div>`).join('');
+  } else {
+    rs.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

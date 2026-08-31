@@ -1,0 +1,66 @@
+
+
+## 1. Texture and Spacing
+Before you move a single note, you have to set the stage. Bach followed strict rules regarding how voices are distributed.
+
+*   **SATB Voicing:** Always four voices. The Soprano and Alto are written in the treble clef, while the Tenor and Bass are in the bass clef.
+*   **The "Octave Rule":** 
+    *   The distance between **Soprano and Alto** should be no more than an octave.
+    *   The distance between **Alto and Tenor** should be no more than an octave.
+    *   The **Tenor and Bass** can be as far apart as they want (the bass is the foundation and often "leaps").
+*   **Voice Crossing:** Voices should almost never cross (e.g., the Alto should not sing a note higher than the Soprano). It muddies the clarity of the independent lines.
+
+---
+
+## 2. Horizontal Rules (Melodic Motion)
+Bach treated each voice like a singer who needs to breathe and stay in a comfortable range.
+
+*   **Conjunct Motion:** Most movement should be stepwise. 
+*   **Leaps:** 
+    *   Avoid "dissonant" leaps like **Augmented 4ths (tritones)**, **Augmented 2nds**, or **7ths**. 
+    *   Small leaps (3rds, 4ths, 5ths) are fine.
+    *   Large leaps (6ths or Octaves) should be followed by a step in the *opposite* direction to "recover" the melodic balance.
+*   **The Leading Tone (Ti):** The 7th scale degree is high-energy. It **must** resolve upward to the Tonic (Do) when it’s in the Soprano or Bass. In inner voices (Alto/Tenor), Bach occasionally dropped it to the 5th scale degree to complete a chord, but only if necessary.
+
+---
+
+## 3. Vertical Rules (Harmonic Stability)
+This is where we look at how the notes stack up at any given moment.
+
+*   **Doubling:** 
+    *   **Root Position:** Double the **root**. 
+    *   **First Inversion ($6$ chords):** Double the root or the 5th. **Never** double the 3rd if it is a "tendency note" (like the leading tone or a subdominant).
+    *   **Second Inversion ($6/4$ chords):** Double the **5th** (the bass note).
+*   **The "Never" Rule:** Never, ever double the **Leading Tone**. It’s too "bright" and creates a magnetic pull that ruins the balance of the chord.
+
+---
+
+## 4. The "Big No-Nos" (Counterpoint)
+If you’re grading a chorale, these are the errors that lose the most points. They destroy the independence of the voices.
+
+*   **Parallel 5ths and Octaves:** Two voices cannot move from a perfect 5th (or octave) to another perfect 5th (or octave) by the same interval. This makes two voices sound like one, which defeats the purpose of four-part harmony.
+*   **Hidden (Direct) 5ths/8ves:** This happens when the outer voices (Soprano and Bass) move in the same direction into a perfect 5th or octave. It’s slightly less "illegal" than parallels, but Bach generally avoided it unless the Soprano moved by step.
+*   **Consecutive 5ths by Contrary Motion:** Moving from a 5th to another 5th where the voices move in opposite directions. Bach usually avoided this, though he was occasionally more lenient here than with parallels.
+
+
+
+---
+
+## 5. Dissonance and Resolution
+Bach used dissonance to create "tension and release."
+
+*   **7th Chords:** The 7th of any chord (like the F in a G7 chord) **must resolve downward** by step.
+*   **Suspensions:** A note from a previous chord is held over into a new chord where it doesn't belong (creating dissonance), and then it resolves downward by step.
+*   **Preparation:** Most dissonances (like 7ths) should be "prepared"—meaning the note that becomes the dissonance should be present in the same voice in the previous chord as a stable note.
+
+---
+
+## 6. Cadences (The "Punctuation")
+Every phrase in a Bach chorale ends with a cadence.
+
+*   **Perfect Authentic Cadence (PAC):** V to I. Both chords are in root position, and the Soprano ends on the Tonic (Do). This is a "period" at the end of a sentence.
+*   **Half Cadence (HC):** Ends on V. This is like a "comma" or a question mark—it sounds unfinished.
+*   **Deceptive Cadence:** V to vi. It tricks the ear; you expect the tonic, but you get a minor chord instead. Bach used these to extend a phrase or add emotional weight.
+*   **Plagal Cadence:** IV to I (The "Amen" cadence).
+
+
